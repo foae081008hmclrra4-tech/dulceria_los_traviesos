@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dulcería Los Traviesos</title>
+    <title>Botanas Los Traviesos</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Grandstander:wght@700;800&display=swap" rel="stylesheet">
     <style>
         :root { --pri: #ff007f; --sec: #8e44ad; --ama: #ffeb3b; --txt: #3a1c5d; --bg: #fef2f4; --card: #ffffff; }
@@ -172,7 +172,7 @@
                     <div>
                         <label>Anticipo ($)</label>
                         <input type="number" id="ap-anticipo" value="0.00">
-                        <label>Hora de recogida (Ej. 18:30)</label>
+                        <label>Hora de recogida</label>
                         <input type="time" id="ap-hora">
                         <label>Fecha de recogida</label>
                         <input type="date" id="ap-fecha">
@@ -226,7 +226,7 @@
                         <label>🔍 Buscar dulce (escribe una letra o palabra)</label>
                         <input type="text" id="buscar-dulce" placeholder="Ej. coca, paleta, carlos..." oninput="filtrarDulcesAdmin()">
                         <label>Selecciona el dulce</label>
-                        <select id="admin-dulce-select"></select>
+                        <select id="admin-dulce-select" onchange="actualizarPrecioAdmin()"></select>
                     </div>
                     <div>
                         <label>Cantidad a agregar al stock</label>
@@ -505,23 +505,35 @@
             document.getElementById('corte-ventas').innerText = `$${total.toFixed(2)}`;
         }
 
-        // ADMIN INTELIGENTE
+        // ADMIN INTELIGENTE (filtro con una letra)
         function llenarSelectAdmin() {
             const select = document.getElementById('admin-dulce-select');
             select.innerHTML = '';
             inventario.forEach(p => select.innerHTML += `<option value="${p.sku}">${p.producto} (Stock: ${p.stock})</option>`);
+            actualizarPrecioAdmin();
         }
 
         function filtrarDulcesAdmin() {
             const texto = document.getElementById('buscar-dulce').value.toLowerCase();
             const select = document.getElementById('admin-dulce-select');
-            const filtrados = inventario.filter(p => p.producto.toLowerCase().includes(texto) || p.sku.toLowerCase().includes(texto));
+            const filtrados = inventario.filter(p => 
+                p.producto.toLowerCase().includes(texto) || 
+                p.sku.toLowerCase().includes(texto)
+            );
             select.innerHTML = '';
             if (filtrados.length === 0) {
                 select.innerHTML = '<option value="">No se encontró. Regístralo abajo.</option>';
                 return;
             }
             filtrados.forEach(p => select.innerHTML += `<option value="${p.sku}">${p.producto} (Stock: ${p.stock})</option>`);
+            actualizarPrecioAdmin();
+        }
+
+        function actualizarPrecioAdmin() {
+            const sku = document.getElementById('admin-dulce-select').value;
+            const prod = inventario.find(p => p.sku === sku);
+            const precioInput = document.getElementById('admin-precio');
+            if (prod) precioInput.placeholder = `Actual: $${parseFloat(prod.p_venta).toFixed(2)}`;
         }
 
         function agregarStockExistente() {
@@ -538,7 +550,6 @@
             guardarDatos();
             mostrarAlerta(`¡Se sumaron ${cantidad} a ${prod.producto}!`, "success", "alerta-admin");
             cargarInventario();
-            llenarSelectAdmin();
             filtrarDulcesAdmin();
         }
 
